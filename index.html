@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ASPCA Two-Column Test Bench</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #17233c;
+        background: #f7f3e8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+
+      .test-bench {
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: clamp(1rem, 4vw, 4rem);
+      }
+
+      .test-bench__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1.25rem, 5vw, 5rem);
+        align-items: start;
+        justify-content: center;
+      }
+
+      .test-bench__content,
+      .test-bench__form {
+        min-width: 0;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #e9d8a1;
+        border-radius: 12px;
+      }
+
+      .test-bench__content {
+        padding: clamp(2rem, 5vw, 4rem);
+      }
+
+      .test-bench__content h1 {
+        margin: 0 0 1.5rem;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 1.05;
+      }
+
+      .test-bench__content p {
+        margin: 0 0 1.25rem;
+        font-size: 1.125rem;
+        line-height: 1.65;
+      }
+
+      .test-bench__content p:last-child {
+        margin-bottom: 0;
+      }
+
+      .test-bench__form iframe {
+        display: block;
+        width: 100%;
+        border: 0;
+      }
+
+      .test-bench__body {
+        padding: 32px 32px 0 32px;
+      }
+
+      @media (min-width: 1024px) {
+        .test-bench__layout {
+          grid-template-columns: minmax(0, 600px) minmax(0, 760px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="test-bench">
+      <div class="test-bench__layout">
+        <section class="test-bench__content" aria-labelledby="test-bench-title">
+          <h1 id="test-bench-title">Embedded Page Demo</h1>
+          <p>
+            Use this content area to test copy, components, and styles beside the
+            embedded ETT experience.
+          </p>
+          <p>
+            The columns sit side by side on larger screens and stack into one
+            column on mobile.
+          </p>
+        </section>
+
+        <section class="test-bench__form" aria-label="ASPCA donation page">
+          <div class="test-bench__body">
+          <h1>Send a message</h1>
+          <p>Please use the form below to send an email urging your members of Congress to co-sponsor the SAFE Act. If your lawmakers already sponsored this bill, the system will instead send them a message of thanks.</p>
+          </div>
+          <iframe
+            id="aspca-frame"
+            src="https://act.aspca.org/page/1005020/action/1?assets=local&debug=log"
+            title="ASPCA donation page"
+            loading="eager"
+          ></iframe>
+        </section>
+      </div>
+    </main>
+
+    <script src="./ett-messages-parent.min.js"></script>
+    <script>
+      const iframe = document.querySelector("#aspca-frame");
+      const iframeOrigin = new URL(iframe.src).origin;
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== iframeOrigin || event.source !== iframe.contentWindow) {
+          return;
+        }
+
+        const frameHeight = event.data?.frameHeight;
+        if (!Number.isFinite(frameHeight) || frameHeight <= 0) {
+          return;
+        }
+
+        iframe.style.height = `${Math.ceil(frameHeight)}px`;
+      });
+    </script>
+  </body>
+</html>
