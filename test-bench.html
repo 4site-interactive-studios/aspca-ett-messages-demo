@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Market Source test bench</title>
+    <style>
+      :root {
+        color: #17233c;
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.5;
+      }
+
+      body {
+        background: #f5f6f8;
+        margin: 0;
+        padding: 32px 20px;
+      }
+
+      main {
+        margin: 0 auto;
+        max-width: 760px;
+      }
+
+      section {
+        background: #fff;
+        border: 1px solid #d9dde5;
+        border-radius: 8px;
+        margin-top: 20px;
+        padding: 24px;
+      }
+
+      h1,
+      h2 {
+        margin-top: 0;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      input[type="text"],
+      input[type="number"] {
+        border: 1px solid #9ca5b5;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font: inherit;
+        padding: 8px 10px;
+        width: 100%;
+      }
+
+      .checkbox-label {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+      }
+
+      .checkbox-label input {
+        height: 18px;
+        margin: 0;
+        width: 18px;
+      }
+
+      .hint {
+        color: #4c586c;
+        font-size: 0.9rem;
+        margin: 4px 0 0;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      button {
+        background: #17233c;
+        border: 1px solid #17233c;
+        border-radius: 4px;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        padding: 9px 14px;
+      }
+
+      button.secondary {
+        background: #fff;
+        color: #17233c;
+      }
+
+      #status {
+        min-height: 1.5em;
+      }
+
+      code {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Market Source test bench</h1>
+      <p>This page runs the standalone Market Source script.</p>
+
+      <section aria-labelledby="url-controls-heading">
+        <h2 id="url-controls-heading">URL controls</h2>
+        <form id="url-form">
+          <div class="field">
+            <label for="ms-value">Market Source (<code>ms</code>)</label>
+            <input id="ms-value" name="ms-value" type="text" />
+            <p class="hint">Leave empty to remove <code>ms</code> from the URL.</p>
+          </div>
+          <div class="field">
+            <label class="checkbox-label" for="debug-mode">
+              <input id="debug-mode" name="debug-mode" type="checkbox" />
+              Enable <code>debug=true</code>
+            </label>
+          </div>
+          <button type="submit">Save options, update URL, and reload</button>
+          <p class="hint">Other URL arguments are preserved.</p>
+        </form>
+      </section>
+
+      <section aria-labelledby="options-heading">
+        <h2 id="options-heading">Standalone options</h2>
+        <p>
+          Options are saved in this browser's local storage and applied before
+          the external script loads on the next page view.
+        </p>
+        <form id="options-form">
+          <div class="field">
+            <label for="market-source-arguments">Market Source URL arguments</label>
+            <input
+              id="market-source-arguments"
+              name="marketSourceArguments"
+              type="text"
+              required
+            />
+            <p class="hint">Separate multiple argument names with commas.</p>
+          </div>
+
+          <div class="field">
+            <label for="link-argument">Link argument</label>
+            <input id="link-argument" name="linkArgument" type="text" required />
+          </div>
+
+          <div class="field">
+            <label for="cookie-name">Cookie name</label>
+            <input id="cookie-name" name="cookieName" type="text" required />
+          </div>
+
+          <div class="field">
+            <label for="cookie-days">Cookie days</label>
+            <input
+              id="cookie-days"
+              name="cookieDays"
+              type="number"
+              min="1"
+              step="1"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="max-length">Maximum combined length</label>
+            <input
+              id="max-length"
+              name="maxLength"
+              type="number"
+              min="1"
+              step="1"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="site-domains">Site domains</label>
+            <input id="site-domains" name="siteDomains" type="text" required />
+            <p class="hint">Separate multiple domains with commas.</p>
+          </div>
+
+          <div class="field">
+            <label class="checkbox-label" for="keep-link-market-source">
+              <input
+                id="keep-link-market-source"
+                name="keepLinkMarketSource"
+                type="checkbox"
+              />
+              Keep a link's own Market Source
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="default-market-source">Default Market Source</label>
+            <input
+              id="default-market-source"
+              name="defaultMarketSource"
+              type="text"
+            />
+          </div>
+
+          <div class="actions">
+            <button type="submit">Save options</button>
+            <button class="secondary" id="restore-defaults" type="button">
+              Restore defaults
+            </button>
+          </div>
+          <p id="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="test-link-heading">
+        <h2 id="test-link-heading">Test link</h2>
+        <p>
+          <a href="https://give.aspca.org/page/1004207/donate/1?assets=market-source&debug=true">
+            Open the donation test page
+          </a>
+        </p>
+        <p>
+          <a href="https://give.aspca.org/page/1004207/donate/1?assets=market-source&debug=true&ms=TEST">
+            Open the donation test page with <code>ms=TEST</code> (*Applies if "Keep a link's own Market Source" is checked)
+          </a>
+        </p>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const storageKey = "marketSourceTestBenchOptions";
+        const defaults = {
+          marketSourceArguments: ["ms"],
+          linkArgument: "asrc",
+          cookieName: "aspca_ims",
+          cookieDays: 400,
+          maxLength: 100,
+          siteDomains: ["aspca.org"],
+          keepLinkMarketSource: true,
+          defaultMarketSource: "",
+        };
+
+        function loadOptions() {
+          const options = {
+            ...defaults,
+            marketSourceArguments: [...defaults.marketSourceArguments],
+            siteDomains: [...defaults.siteDomains],
+          };
+
+          try {
+            const stored = localStorage.getItem(storageKey);
+            if (!stored) return options;
+            const saved = JSON.parse(stored);
+            if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+              return options;
+            }
+
+            ["marketSourceArguments", "siteDomains"].forEach((key) => {
+              if (
+                Array.isArray(saved[key]) &&
+                saved[key].every((value) => typeof value === "string")
+              ) {
+                options[key] = [...saved[key]];
+              }
+            });
+
+            ["linkArgument", "cookieName", "defaultMarketSource"].forEach(
+              (key) => {
+                if (typeof saved[key] === "string") options[key] = saved[key];
+              }
+            );
+
+            ["cookieDays", "maxLength"].forEach((key) => {
+              if (
+                typeof saved[key] === "number" &&
+                Number.isFinite(saved[key]) &&
+                saved[key] > 0
+              ) {
+                options[key] = saved[key];
+              }
+            });
+
+            if (typeof saved.keepLinkMarketSource === "boolean") {
+              options.keepLinkMarketSource = saved.keepLinkMarketSource;
+            }
+          } catch {
+            // Use defaults if stored options cannot be read or parsed.
+          }
+
+          return options;
+        }
+
+        window.MarketSourceTestBench = { defaults, storageKey };
+        window.MarketSourceOptions = loadOptions();
+      })();
+    </script>
+    <script src="./market-source.min.js"></script>
+    <script>
+      (() => {
+        const { defaults, storageKey } = window.MarketSourceTestBench;
+        const optionsForm = document.getElementById("options-form");
+        const urlForm = document.getElementById("url-form");
+        const status = document.getElementById("status");
+        const fields = {
+          marketSourceArguments: document.getElementById(
+            "market-source-arguments"
+          ),
+          linkArgument: document.getElementById("link-argument"),
+          cookieName: document.getElementById("cookie-name"),
+          cookieDays: document.getElementById("cookie-days"),
+          maxLength: document.getElementById("max-length"),
+          siteDomains: document.getElementById("site-domains"),
+          keepLinkMarketSource: document.getElementById(
+            "keep-link-market-source"
+          ),
+          defaultMarketSource: document.getElementById(
+            "default-market-source"
+          ),
+        };
+        const msValue = document.getElementById("ms-value");
+        const debugMode = document.getElementById("debug-mode");
+
+        function setOptionsForm(options) {
+          fields.marketSourceArguments.value = options.marketSourceArguments.join(
+            ", "
+          );
+          fields.linkArgument.value = options.linkArgument;
+          fields.cookieName.value = options.cookieName;
+          fields.cookieDays.value = options.cookieDays;
+          fields.maxLength.value = options.maxLength;
+          fields.siteDomains.value = options.siteDomains.join(", ");
+          fields.keepLinkMarketSource.checked = options.keepLinkMarketSource;
+          fields.defaultMarketSource.value = options.defaultMarketSource;
+        }
+
+        function getOptionsFromForm() {
+          return {
+            marketSourceArguments: fields.marketSourceArguments.value
+              .split(",")
+              .map((value) => value.trim())
+              .filter(Boolean),
+            linkArgument: fields.linkArgument.value.trim(),
+            cookieName: fields.cookieName.value.trim(),
+            cookieDays: Number(fields.cookieDays.value),
+            maxLength: Number(fields.maxLength.value),
+            siteDomains: fields.siteDomains.value
+              .split(",")
+              .map((value) => value.trim())
+              .filter(Boolean),
+            keepLinkMarketSource: fields.keepLinkMarketSource.checked,
+            defaultMarketSource: fields.defaultMarketSource.value.trim(),
+          };
+        }
+
+        function saveOptions() {
+          try {
+            localStorage.setItem(
+              storageKey,
+              JSON.stringify(getOptionsFromForm())
+            );
+            status.textContent = "Options saved. Reload the page to apply them.";
+            return true;
+          } catch {
+            status.textContent =
+              "Options could not be saved because local storage is unavailable.";
+            return false;
+          }
+        }
+
+        setOptionsForm(window.MarketSourceOptions);
+        const currentParams = new URLSearchParams(window.location.search);
+        msValue.value = currentParams.get("ms") || "";
+        debugMode.checked = currentParams.get("debug") === "true";
+
+        optionsForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          saveOptions();
+        });
+
+        document
+          .getElementById("restore-defaults")
+          .addEventListener("click", () => {
+            try {
+              localStorage.removeItem(storageKey);
+              setOptionsForm(defaults);
+              status.textContent =
+                "Defaults restored. Reload the page to apply them.";
+            } catch {
+              status.textContent =
+                "Defaults could not be restored because local storage is unavailable.";
+            }
+          });
+
+        urlForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          if (!optionsForm.reportValidity() || !saveOptions()) return;
+
+          const url = new URL(window.location.href);
+          const source = msValue.value.trim();
+          if (source) url.searchParams.set("ms", source);
+          else url.searchParams.delete("ms");
+
+          if (debugMode.checked) url.searchParams.set("debug", "true");
+          else url.searchParams.delete("debug");
+
+          window.location.assign(url.href);
+        });
+      })();
+    </script>
+  </body>
+</html>
